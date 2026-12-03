@@ -9,9 +9,11 @@ import os
     # TODO: Send request to OpenAI
     # TODO: Return response
 
+MAX_HISTORY_MESSAGES = 3
+
 
 def generate_response(openai_key: str, user_message: str, context: str, 
-                     conversation_history: List[Dict], model: str = "gpt-3.5-turbo") -> str:
+                     conversation_history: List[Dict], model: str = "gpt-4o-mini") -> str:
     """Generate response using OpenAI with context"""
 
     client = OpenAI(api_key=openai_key,
@@ -33,7 +35,7 @@ def generate_response(openai_key: str, user_message: str, context: str,
      # Adding system prompt on top of the history
     chat_history.append({"role": "system", "content": system_prompt})
 
-    chat_history.extend(conversation_history)
+    chat_history.extend(conversation_history[-MAX_HISTORY_MESSAGES:])
     
     if context:
         user_message = f'''{user_message}
@@ -47,7 +49,8 @@ def generate_response(openai_key: str, user_message: str, context: str,
     response = client.chat.completions.create(
         messages = chat_history,
         model=model,
-        max_tokens=512
+        max_tokens=512,
+        temperature=0.2 #Low to use factual information
     )
 
     generated_response = response.choices[0].message.content
@@ -55,13 +58,28 @@ def generate_response(openai_key: str, user_message: str, context: str,
     return generated_response
 
 
-# User for local testing
+# Local testing
 if __name__ == "__main__":
     api_key = os.getenv("OPENAI_API_KEY_VOC")
-    x = generate_response(
-        api_key,
-        "Hi, this is Sami, do you know what I like this most?",
-        "Sami loves fishes, and reads in the morning",
-        []
-    )
-    print(x)
+    assert api_key, "Set OPENAI_API_KEY_VOC first"
+
+    ctx = ("[Source 1] Mission: Apollo 13 | Document: AS13_TEC\n"
+           "An oxygen tank in the service module failed about 56 hours into the flight, "
+           "forcing the crew to abort the lunar landing and use the lunar module as a lifeboat.\n"
+           "[Source 2] Mission: Apollo 13 | Document: AS13_PAO\n"
+           "The crew splashed down safely in the Pacific on April 17, 1970.")
+
+    tests = {
+        "1. Grounded answer":      ("What went wrong on Apollo 13?", ctx, []),
+        "2. Not in context":       ("Who was the Apollo 13 flight director?", ctx, []),
+        "3. Off-topic":            ("What's the best pizza in Rome?", ctx, []),
+        "4. Follow-up (history)":  ("When did they get home?", ctx, [
+            {"role": "user", "content": "What went wrong on Apollo 13?"},
+            {"role": "assistant", "content": "An oxygen tank in the service module failed."}]),
+        "5. Conflicting sources":  ("When did Apollo 13 land?",
+            ctx + "\n[Source 3] Mission: Apollo 13\nSplashdown occurred on April 18, 1970.", []),
+    }
+
+    for name, (q, c, hist) in tests.items():
+        print(f"\n=== {name}\nQ: {q}")
+        print("A:", generate_response(api_key, q, c, hist))
