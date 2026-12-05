@@ -2,6 +2,13 @@ import chromadb
 from chromadb.config import Settings
 from typing import Dict, List, Optional
 from pathlib import Path
+import os
+
+EMBEDDING_MODEL = "text-embedding-3-small"
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://openai.vocareum.com/v1")
+
+# Context truncation: to keep the prompt within specific budget when n_docs is large
+MAX_DOC_CHARS = 1500
 
 def discover_chroma_backends() -> Dict[str, Dict[str, str]]:
     """Discover available ChromaDB backends in the project directory"""
@@ -130,13 +137,15 @@ def retrieve_documents(collection, query: str, n_results: int = 3,
         where = where_filter,
         include =["documents", "metadatas"]
     )
+
+    return results
         
 def format_context(documents: List[str], metadatas: List[Dict]) -> str:
     """Format retrieved documents into context"""
     if not documents:
         return ""
 
-    """
+    """ TODOS
     # TODO: Initialize list with header text for context section
 
     # TODO: Loop through paired documents and their metadata using enumeration
@@ -155,7 +164,25 @@ def format_context(documents: List[str], metadatas: List[Dict]) -> str:
     # TODO: Join all context parts with newlines and return formatted string
     """
 
-if __name__ == "__main__":
-    print("123")
-    discover_chroma_backends()
+    context_parts = ["Retrieved context from NASA mission archives:\n"]
+
+    for i, (doc, meta) in enumerate(zip(documents, metadatas), start=1):
+        meta = meta or {}
+        mission = meta.get("mission", "unknown").replace("_", " ").title()
+        source = meta.get("source", "unknown source")
+        category = meta.get("document_category", "general").replace("_", " ").title()
+
+        # A labelled header per chunk lets the LLM cite sources and notice
+        # when two sources disagree (the system prompt asks it to).
+        context_parts.append(f"[Source {i}] Mission: {mission} | Document: {source} | Type: {category}")
+
+        if len(doc) > MAX_DOC_CHARS:
+            doc = doc[:MAX_DOC_CHARS] + "... [truncated]"
+        context_parts.append(doc + "\n")
+
+    return "\n".join(context_parts)
     
+if __name__ == "__main__":
+    backends = discover_chroma_backends()
+    for key, info in backends.items():
+        print(key, "->", info["display_name"])
