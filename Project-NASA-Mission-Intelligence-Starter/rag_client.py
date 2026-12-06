@@ -11,7 +11,7 @@ EMBEDDING_MODEL = "text-embedding-3-small"
 OPENAI_BASE_URL = "https://openai.vocareum.com/v1" #Since this is done with Vocareum gate, no other link is provided
 
 def _embedding_function() -> OpenAIEmbeddingFunction:
-    if not os.getenv("CHROMA_OPENAI_API_KEY") and os.getenv("OPENAI_API_KEY"):
+    if os.getenv("OPENAI_API_KEY_VOC"):
         os.environ["CHROMA_OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY_VOC"]
     return OpenAIEmbeddingFunction(
         api_key_env_var="CHROMA_OPENAI_API_KEY",
@@ -151,6 +151,18 @@ def retrieve_documents(collection, query: str, n_results: int = 3,
         include =["documents", "metadatas", "distances"]
     )
 
+    # Sorting by score and dropping duplicate snippets (from neighbor chunks)
+    # so the LLM never sees the same text twice.
+    docs, metas, dists = results["documents"][0], results["metadatas"][0], results["distances"][0]
+    seen, kept = set(), []
+    for doc, meta, dist in sorted(zip(docs, metas, dists), key=lambda x: x[2]):
+        key = " ".join(doc.split()).lower()   # normalize whitespace and case
+        if key not in seen:
+            seen.add(key)
+            kept.append((doc, meta, dist))
+    results["documents"][0] = [d for d, _, _ in kept]
+    results["metadatas"][0] = [m for _, m, _ in kept]
+    results["distances"][0] = [s for _, _, s in kept]
     return results
         
 def format_context(documents: List[str], metadatas: List[Dict]) -> str:

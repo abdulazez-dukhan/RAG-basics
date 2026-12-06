@@ -75,6 +75,9 @@ class ChromaEmbeddingPipelineTextOnly:
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
 
+        if not 0 <= chunk_overlap < chunk_size // 2:
+            raise ValueError("chunk_overlap must be >= 0 and smaller than half of chunk_size")
+
         self.chroma_client = chromadb.PersistentClient(
             path = chroma_persist_directory,
             settings = Settings(anonymized_telemetry=False),
@@ -703,7 +706,7 @@ def main():
     """Main function"""
     parser = argparse.ArgumentParser(description='ChromaDB Embedding Pipeline for NASA Data')
     parser.add_argument('--data-path', default='.', help='Path to data directories')
-    parser.add_argument('--openai-key', required=True, help='OpenAI API key')
+    parser.add_argument('--openai-key', default=os.getenv("OPENAI_API_KEY_VOC"), help='OpenAI API key')
     parser.add_argument('--chroma-dir', default='./chroma_db_openai', help='ChromaDB persist directory')
     parser.add_argument('--collection-name', default='nasa_space_missions_text', help='Collection name')
     parser.add_argument('--embedding-model', default='text-embedding-3-small', help='OpenAI embedding model')
@@ -717,6 +720,9 @@ def main():
     parser.add_argument('--delete-source', help='Delete all documents from a specific source pattern')
     
     args = parser.parse_args()
+
+    if not args.openai_key:
+        parser.error("Set OPENAI_API_KEY_VOC or pass --openai-key")
     
     # Initialize pipeline
     logger.info("Initializing ChromaDB Embedding Pipeline...")

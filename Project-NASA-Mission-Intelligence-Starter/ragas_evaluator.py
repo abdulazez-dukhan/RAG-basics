@@ -16,13 +16,11 @@ except ImportError:
     RAGAS_AVAILABLE = False
 
 
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://openai.vocareum.com/v1")
+# OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://openai.vocareum.com/v1") # As in other place noted, it is only depending on VOC keys
+OPENAI_BASE_URL = "https://openai.vocareum.com/v1"
 
 def _get_api_key(api_key: Optional[str] = None) -> Optional[str]:
-    # chat.py puts the sidebar key into CHROMA_OPENAI_API_KEY
-    return (api_key
-            or os.getenv("OPENAI_API_KEY_VOC")      # local Vocareum key
-            or os.getenv("OPENAI_API_KEY"))
+    return api_key or os.getenv("OPENAI_API_KEY_VOC")
     
 
 def evaluate_response_quality(question: str, answer: str, contexts: List[str],
@@ -41,10 +39,19 @@ def evaluate_response_quality(question: str, answer: str, contexts: List[str],
     # TODO: Return the evaluation results
     """
     if not contexts:
-        return {"error": "No retrieved contexts to evaluate against"}
+        if not isinstance(question, str) or not question.strip():
+            return {"error": "Question is empty or not a string"}
+        if not isinstance(answer, str) or not answer.strip():
+            return {"error": "Answer is empty or not a string"}
+        if not isinstance(contexts, list) or not contexts:
+            return {"error": "No retrieved contexts to evaluate against"}
+        contexts = [c for c in contexts if isinstance(c, str) and c.strip()]
+        if not contexts:
+            return {"error": "Retrieved contexts are empty or malformed"}
 
-    api_key = _get_api_key()
-    print(api_key)
+    api_key = _get_api_key(api_key)
+    if not api_key:
+        return {"error": "OPENAI_API_KEY_VOC is not set"}
 
     # Judge LLM: RAGAS uses an LLM to split the answer into claims and check
     # each one against the context (faithfulness), and to generate questions
@@ -74,11 +81,15 @@ def evaluate_response_quality(question: str, answer: str, contexts: List[str],
         reference_contexts=reference_contexts,
     )
 
-    result = evaluate(
-        dataset=EvaluationDataset(samples=[sample]),
-        metrics=metrics,
-        show_progress=False,
-    )
+    # Avoiding errors from RAGAS
+    try:
+        result = evaluate(
+            dataset=EvaluationDataset(samples=[sample]),
+            metrics=metrics,
+            show_progress=False,
+        )
+    except Exception as e:
+        return {"error": f"RAGAS evaluation failed: {e}"}
 
     # One row per sample; each metric's name is a column
     row = result.to_pandas().iloc[0]

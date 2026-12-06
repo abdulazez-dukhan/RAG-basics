@@ -9,7 +9,7 @@ import os
     # TODO: Send request to OpenAI
     # TODO: Return response
 
-MAX_HISTORY_MESSAGES = 3
+MAX_HISTORY_MESSAGES = 6 # To keep last three messages from user for llm
 
 
 def generate_response(openai_key: str, user_message: str, context: str, 
@@ -21,15 +21,15 @@ def generate_response(openai_key: str, user_message: str, context: str,
 
     chat_history = []
 
-    system_prompt = '''You are a NASA mission intelligence assistant for a retrieval-augmented generation system.
+    system_prompt = '''You are a NASA mission expert assistant answering questions about
+    Apollo 11, Apollo 13 and Challenger using retrieved NASA archive documents.
     Instructions:
-    - Use the provided context as your main evidence.
-    - Answer only with information supported by the context unless the user explicitly asks for general knowledge.
-    - If the answer is not in the context, say that the retrieved documents do not provide enough information.
-    - Do not invent facts or sources.
-    - If multiple sources disagree, mention the disagreement briefly.
-    - Keep the response concise but complete enough to answer the question.
-    - Start with the direct answer, then include short supporting details.
+    - Base your answer ONLY on the provided context. Do not use outside knowledge.
+    - Cite the sources you use inline, e.g. [Source 1], [Source 2].
+    - If the context is insufficient, say clearly that the retrieved documents do not
+    contain enough information, and state what is missing. Never guess.
+    - If sources disagree, point out the disagreement and cite both.
+    - Start with the direct answer, then give short supporting details.
     '''
 
      # Adding system prompt on top of the history

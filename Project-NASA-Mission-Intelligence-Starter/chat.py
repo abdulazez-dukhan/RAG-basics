@@ -128,7 +128,7 @@ def main():
         
         if not available_backends:
             st.error("No ChromaDB backends found!")
-            st.info("Please run the embedding pipeline first:\n`python run_text_embedding.py`")
+            st.info("Please run the embedding pipeline first:\n`python embedding_pipeline.py`")
             st.stop()
         
         # Backend selection
@@ -248,7 +248,7 @@ def main():
                 # Show what the answer was grounded on (transparency + easy debugging)
                 if docs_result and docs_result.get("documents") and docs_result["documents"][0]:
                     with st.expander("📚 Sources used"):
-                        distances = docs_result.get("distances", [[None] * len(contexts_list)])[0]
+                        distances = (docs_result.get("distances") or [[None] * len(contexts_list)])[0]
                         for i, (doc, meta, dist) in enumerate(zip(
                                 docs_result["documents"][0], docs_result["metadatas"][0], distances), 1):
                             sim = f" | similarity {1 - dist:.2f}" if dist is not None else ""
