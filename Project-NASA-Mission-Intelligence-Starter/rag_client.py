@@ -3,9 +3,21 @@ from chromadb.config import Settings
 from typing import Dict, List, Optional
 from pathlib import Path
 import os
+from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
+
 
 EMBEDDING_MODEL = "text-embedding-3-small"
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://openai.vocareum.com/v1")
+# OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://openai.vocareum.com/v1")
+OPENAI_BASE_URL = "https://openai.vocareum.com/v1" #Since this is done with Vocareum gate, no other link is provided
+
+def _embedding_function() -> OpenAIEmbeddingFunction:
+    if not os.getenv("CHROMA_OPENAI_API_KEY") and os.getenv("OPENAI_API_KEY"):
+        os.environ["CHROMA_OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY_VOC"]
+    return OpenAIEmbeddingFunction(
+        api_key_env_var="CHROMA_OPENAI_API_KEY",
+        model_name=EMBEDDING_MODEL,
+        api_base=OPENAI_BASE_URL,
+    )
 
 # Context truncation: to keep the prompt within specific budget when n_docs is large
 MAX_DOC_CHARS = 1500
@@ -55,7 +67,7 @@ def discover_chroma_backends() -> Dict[str, Dict[str, str]]:
         try:
             client = chromadb.PersistentClient(
                 path=str(chroma_dir),
-                settings=Settings,
+                settings=Settings(anonymized_telemetry=False),
             )
             collections = client.list_collections()
 
@@ -105,6 +117,7 @@ def initialize_rag_system(chroma_dir: str, collection_name: str):
 
         collection = client.get_collection(
             name=collection_name,
+            embedding_function=_embedding_function(),
         )
         return collection, True, None
     except Exception as e:
@@ -132,10 +145,10 @@ def retrieve_documents(collection, query: str, n_results: int = 3,
         where_filter = {"mission": mission_filter}
 
     results = collection.query(
-        query_text = [query],
+        query_texts = [query],
         n_results = n_results,
         where = where_filter,
-        include =["documents", "metadatas"]
+        include =["documents", "metadatas", "distances"]
     )
 
     return results
