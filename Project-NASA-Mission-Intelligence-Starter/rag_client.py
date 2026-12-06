@@ -100,7 +100,7 @@ def initialize_rag_system(chroma_dir: str, collection_name: str):
     try:
         client = chromadb.PersistentClient(
             path=chroma_dir,
-            settings=Settings
+            settings=Settings(anonymized_telemetry=False),
         )
 
         collection = client.get_collection(

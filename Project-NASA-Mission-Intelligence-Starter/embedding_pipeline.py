@@ -66,7 +66,7 @@ class ChromaEmbeddingPipelineTextOnly:
         # TODO: Create or get collection
         
         
-        self.client = OpenAI(api_key=openai_api_key,
+        self.openai_client  = OpenAI(api_key=openai_api_key,
                         base_url="https://openai.vocareum.com/v1")
 
         self.chroma_persist_directory = chroma_persist_directory
@@ -77,10 +77,10 @@ class ChromaEmbeddingPipelineTextOnly:
 
         self.chroma_client = chromadb.PersistentClient(
             path = chroma_persist_directory,
-            settings = Settings
+            settings = Settings(anonymized_telemetry=False),
         )
 
-        self.chroma_client.col
+        # self.chroma_client.col
 
         os.environ["CHROMA_OPENAI_API_KEY"] = openai_api_key # To use the same for searching
 

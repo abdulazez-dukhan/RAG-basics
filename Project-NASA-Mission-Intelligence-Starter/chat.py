@@ -69,10 +69,11 @@ def generate_response(openai_key, user_message: str, context: str,
     except Exception as e:
         return f"Error generating response: {e}"
 
-def evaluate_response_quality(question: str, answer: str, contexts: List[str]) -> Dict[str, float]:
+def evaluate_response_quality(question: str, answer: str, contexts: List[str],
+                              api_key: Optional[str] = None) -> Dict[str, float]:
     """Evaluate response quality using RAGAS metrics"""
     try:
-        return ragas_evaluator.evaluate_response_quality(question, answer, contexts)
+        return ragas_evaluator.evaluate_response_quality(question, answer, contexts, api_key=api_key)
     except Exception as e:
         return {"error": f"Evaluation failed: {str(e)}"}
 
@@ -168,6 +169,14 @@ def main():
         # Retrieval settings
         st.subheader("🔍 Retrieval Settings")
         n_docs = st.slider("Documents to retrieve", 1, 10, 3)
+        mission_options = {"all": "All missions", "apollo_11": "Apollo 11",
+                           "apollo_13": "Apollo 13", "challenger": "Challenger"}
+        mission_filter = st.selectbox(
+            "Mission filter",
+            options=list(mission_options.keys()),
+            format_func=lambda x: mission_options[x],
+            help="Search only the documents of one mission"
+        )
         
         # Evaluation settings
         st.subheader("📊 Evaluation Settings")
@@ -214,7 +223,8 @@ def main():
                 docs_result = retrieve_documents(
                     collection, 
                     prompt, 
-                    n_docs
+                    n_docs,
+                    mission_filter
                 )
                 
                 # Format context
@@ -234,6 +244,16 @@ def main():
                     model_choice
                 )
                 st.markdown(response)
+
+                # Show what the answer was grounded on (transparency + easy debugging)
+                if docs_result and docs_result.get("documents") and docs_result["documents"][0]:
+                    with st.expander("📚 Sources used"):
+                        distances = docs_result.get("distances", [[None] * len(contexts_list)])[0]
+                        for i, (doc, meta, dist) in enumerate(zip(
+                                docs_result["documents"][0], docs_result["metadatas"][0], distances), 1):
+                            sim = f" | similarity {1 - dist:.2f}" if dist is not None else ""
+                            st.markdown(f"**[{i}] {meta.get('mission', '?')} / {meta.get('source', '?')}**{sim}")
+                            st.caption(doc[:400] + ("..." if len(doc) > 400 else ""))
                 
                 # Evaluate response quality if enabled
                 if enable_evaluation and RAGAS_AVAILABLE:
@@ -241,7 +261,8 @@ def main():
                         evaluation_scores = evaluate_response_quality(
                             prompt, 
                             response, 
-                            contexts_list
+                            contexts_list,
+                            api_key=openai_key
                         )
                         st.session_state.last_evaluation = evaluation_scores
         

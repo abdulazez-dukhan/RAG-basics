@@ -217,10 +217,10 @@ data/
 ## 🎓 Learning Checkpoints
 
 ### **Checkpoint 1: Basic Functionality**
-- [ ] LLM client generates responses
-- [ ] RAG client discovers ChromaDB backends
-- [ ] Embedding pipeline processes sample files
-- [ ] Evaluation system calculates basic metrics
+- [ / ] LLM client generates responses
+- [ / ] RAG client discovers ChromaDB backends
+- [ / ] Embedding pipeline processes sample files
+- [ / ] Evaluation system calculates basic metrics
 
 ### **Checkpoint 2: Integration**
 - [ ] Components work together seamlessly
