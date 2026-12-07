@@ -1,0 +1,26 @@
+id,category,question,answer,faithfulness,answer_relevancy,bleu_score
+1,overview,What was the main objective of the Apollo 11 mission?,The main objective of the Apollo 11 mission was to land men on the lunar surface and return them safely to Earth. This mission marked the first successful lunar landing of the Apollo Program and fulfilled the national goal of achieving this feat before the end of the decade [Source 1][Source 2][Source 3].,0.75,0.9999997093586309,0.12208428349950826
+2,emergency,What caused the Apollo 13 emergency and how did the crew respond?,"The Apollo 13 emergency was caused by an oxygen tank failure, which led to a loss of oxygen flow in the command module. The crew responded by troubleshooting the situation with mission control and considering using oxygen from the lunar module if necessary [Source 1].
+
+Supporting details indicate that the ground control was closely monitoring the oxygen quantities and pressures, and they were prepared to assist the crew in managing the emergency [Source 1]. However, the retrieved documents do not provide specific details about the crew's immediate actions or the sequence of events following the emergency declaration.",0.75,0.0,0.14412687536676366
+3,disaster_analysis,What did NASA say it would do with the debris after the Challenger accident?,"NASA stated that it would recover as much debris as possible from the Challenger accident and would impound all the debris for investigation. They planned to store the debris to allow the investigating group to assess it and determine the causes of the accident. Additionally, NASA emphasized that they would not solely rely on the debris for their assessment but would also examine other areas related to the incident [Source 1][Source 3].",0.8333333333333334,0.92871597489881,0.036244341817947515
+4,crew,Who were the crew members of Challenger mission STS-51L?,"The crew members of the Challenger mission STS-51L were:
+
+1. Francis Dick Scobie (Commander)
+2. Michael J. Smith (Pilot)
+3. Judy Resnick (Mission Specialist)
+4. Ellison Onizuka (Mission Specialist)
+5. Ronald McNair (Mission Specialist)
+6. Kristen McAuliffe (Payload Specialist)
+7. Greg Jarvis (Payload Specialist) 
+
+These details are confirmed in the retrieved documents, which list the crew members and their respective roles during the mission [Source 1][Source 2].",0.8888888888888888,0.9945924212937808,0.0072964231642523355
+5,technical,What problems delayed the Challenger countdown in the launch control commentary?,"The retrieved documents indicate that the Challenger countdown was delayed primarily due to issues with the hatch and the need to configure communication systems. Specifically, the closeout crew was working on the hatch to the Challenger, which was causing a delay at T minus 50 minutes [Source 1]. Additionally, at T minus 45 minutes, there was a request for Mission Control to switch Challenger's S-band antennas to high power mode and to configure the communication system for lift-off, which also contributed to the countdown delay [Source 2]. 
+
+However, the documents do not provide specific details on the nature of the hatch problem or the exact reasons for the communication system configuration changes, leaving some gaps in understanding the full extent of the issues that caused the delays.",0.8,0.0,0.04449945957170704
+6,timeline,When was the Apollo 13 mission flown?,"The Apollo 13 mission was flown in April 1970. 
+
+The retrieved documents do not specify the exact launch date, but they provide various timestamps during the mission, indicating it was ongoing in April 1970. For example, one document mentions the mission being at 141 hours into the flight, which suggests it was well into its duration during that month [Source 1]. However, the exact launch date is not included in the provided context.",0.8571428571428571,0.0,0.3240672979565543
+7,technical,What unexpected engine event happened during the Apollo 13 launch?,"During the Apollo 13 launch, an unexpected engine event occurred when the center S-2 engine vibrated at a higher amplitude than previously observed, starting approximately 160 seconds into the flight. This vibration caused a decrease in the engine chamber pressure, which affected the low-level thrust sensors [Source 1]. 
+
+The retrieved documents indicate that this anomaly was significant enough to be noted by the mission control team, highlighting the challenges faced during the launch phase of Apollo 13.",1.0,0.747782363418616,0.018154533256373548

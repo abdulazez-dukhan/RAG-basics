@@ -156,8 +156,8 @@ def main():
         if not openai_key:
             st.warning("Please enter your OpenAI API key")
             st.stop()
-        else:
-            os.environ["CHROMA_OPENAI_API_KEY"] = openai_key
+        # else: #Using a single key everywhere
+            # os.environ["CHROMA_OPENAI_API_KEY"] = openai_key
         
         # Model selection
         model_choice = st.selectbox(

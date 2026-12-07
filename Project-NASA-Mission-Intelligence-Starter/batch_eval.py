@@ -46,7 +46,7 @@ def main():
     api_key = os.getenv("OPENAI_API_KEY_VOC")
     if not api_key:
         sys.exit("Set OPENAI_API_KEY_VOC")
-    os.environ["CHROMA_OPENAI_API_KEY"] = api_key  # used by Chroma to embed the questions
+    # os.environ["CHROMA_OPENAI_API_KEY"] = api_key  # used by Chroma to embed the questions
 
     questions = load_questions(args.questions)
 

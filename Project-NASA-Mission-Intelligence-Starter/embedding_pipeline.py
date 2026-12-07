@@ -43,7 +43,7 @@ class ChromaEmbeddingPipelineTextOnly:
     """Pipeline for creating ChromaDB collections with OpenAI embeddings - Text files only"""
     
     def __init__(self, 
-                 openai_api_key: str,
+                 openai_api_key: str = "OPENAI_API_KEY_VOC",
                  chroma_persist_directory: str = "./chroma_db",
                  collection_name: str = "nasa_space_missions_text",
                  embedding_model: str = "text-embedding-3-small",
@@ -85,10 +85,10 @@ class ChromaEmbeddingPipelineTextOnly:
 
         # self.chroma_client.col
 
-        os.environ["CHROMA_OPENAI_API_KEY"] = openai_api_key # To use the same for searching
+        # os.environ["CHROMA_OPENAI_API_KEY"] = openai_api_key # To use the same for searching
 
         embedding_fn = OpenAIEmbeddingFunction(
-            api_key_env_var="CHROMA_OPENAI_API_KEY",
+            api_key_env_var="OPENAI_API_KEY_VOC",
             model_name=embedding_model,
             api_base="https://openai.vocareum.com/v1",
         )

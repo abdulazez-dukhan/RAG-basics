@@ -14,9 +14,7 @@ def _embedding_function() -> OpenAIEmbeddingFunction:
     api_key = (os.getenv("OPENAI_API_KEY_VOC") or "").strip()
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY_VOC is not set")
-    os.environ["CHROMA_OPENAI_API_KEY"] = api_key
     return OpenAIEmbeddingFunction(
-        api_key_env_var="CHROMA_OPENAI_API_KEY",
         model_name=EMBEDDING_MODEL,
         api_base=OPENAI_BASE_URL,
     )

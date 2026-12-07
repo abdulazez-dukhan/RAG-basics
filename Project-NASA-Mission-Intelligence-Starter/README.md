@@ -328,3 +328,4 @@ When submitting your completed project:
 ---
 
 **Good luck with your RAG system implementation!** This project will give you hands-on experience with modern AI application development, from data processing to user interface design. Take your time with each component and don't hesitate to experiment with different approaches and parameters.
+
