@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "category": "overview",
+    "mission": "apollo_11",
+    "question": "What was the main objective of the Apollo 11 mission?",
+    "reference": "Apollo 11's objective was to perform a crewed lunar landing and return the crew safely to Earth. Neil Armstrong and Buzz Aldrin landed on the Moon in the lunar module Eagle on July 20, 1969, while Michael Collins remained in lunar orbit in the command module Columbia."
+  },
+  {
+    "id": 2,
+    "category": "emergency",
+    "mission": "apollo_13",
+    "question": "What caused the Apollo 13 emergency and how did the crew respond?",
+    "reference": "The number 2 oxygen tank in the service module failed about 56 hours into the flight, causing a loss of oxygen and electrical power. The lunar landing was aborted and the crew used the lunar module as a lifeboat to return to Earth."
+  },
+  {
+    "id": 3,
+    "category": "disaster_analysis",
+    "mission": "challenger",
+    "question": "What did NASA say it would do with the debris after the Challenger accident?",
+    "reference": "NASA said it was recovering the debris and impounding all of it, with plans to store it so the investigating group could examine and assess it."
+  },
+  {
+    "id": 4,
+    "category": "crew",
+    "mission": "challenger",
+    "question": "Who were the crew members of Challenger mission STS-51L?",
+    "reference": "Commander Dick Scobee, pilot Michael Smith, mission specialists Judith Resnik, Ellison Onizuka and Ronald McNair, payload specialist Greg Jarvis, and teacher Christa McAuliffe."
+  },
+  {
+    "id": 5,
+    "category": "technical",
+    "mission": "challenger",
+    "question": "What problems delayed the Challenger countdown in the launch control commentary?",
+    "reference": "The crew hatch caused delays: a micro switch did not indicate the hatch was closed, and a screw on the ground handle was stuck and had to be drilled and sawed off. Crosswinds at the shuttle landing facility then exceeded the limits for a return-to-launch-site abort."
+  },
+  {
+    "id": 6,
+    "category": "timeline",
+    "mission": "apollo_13",
+    "question": "When was the Apollo 13 mission flown?",
+    "reference": "The Apollo 13 mission was flown from April 11 to April 17, 1970."
+  },
+  {
+    "id": 7,
+    "category": "technical",
+    "mission": "apollo_13",
+    "question": "What unexpected engine event happened during the Apollo 13 launch?",
+    "reference": "The inboard (center) engine of the S-II second stage shut down about two minutes early, at about 5 minutes 32 seconds. The other engines continued and the vehicle still reached orbit."
+  }
+]

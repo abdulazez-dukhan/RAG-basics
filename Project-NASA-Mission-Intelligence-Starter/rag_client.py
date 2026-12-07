@@ -11,8 +11,10 @@ EMBEDDING_MODEL = "text-embedding-3-small"
 OPENAI_BASE_URL = "https://openai.vocareum.com/v1" #Since this is done with Vocareum gate, no other link is provided
 
 def _embedding_function() -> OpenAIEmbeddingFunction:
-    if os.getenv("OPENAI_API_KEY_VOC"):
-        os.environ["CHROMA_OPENAI_API_KEY"] = os.environ["OPENAI_API_KEY_VOC"]
+    api_key = (os.getenv("OPENAI_API_KEY_VOC") or "").strip()
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY_VOC is not set")
+    os.environ["CHROMA_OPENAI_API_KEY"] = api_key
     return OpenAIEmbeddingFunction(
         api_key_env_var="CHROMA_OPENAI_API_KEY",
         model_name=EMBEDDING_MODEL,
